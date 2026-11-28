@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Credenciales locales de Firebase
+/src/main/resources/firebase/*.json
+
+# Configuracion local de la Tienda
+/application-local.properties
+/firebase-local.json

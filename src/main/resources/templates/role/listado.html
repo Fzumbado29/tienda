@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container my-4">
+            <h2>[[#{rol.listado}]]</h2>
+            <form method="post" th:action="@{/role/guardar}" class="row align-items-end mb-4">
+                <div class="col-sm-5">
+                    <label for="rolNuevo" class="form-label">[[#{rol.nombre}]]</label>
+                    <input id="rolNuevo" class="form-control" name="rol" maxlength="25" required/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">[[#{rol.agregar}]]</button>
+                </div>
+            </form>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">[[#{rol.nombre}]]</th>
+                        <th scope="col">[[#{accion.eliminar}]]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${roles}">
+                        <td th:text="${r.idRol}"></td>
+                        <td th:if="${rolesEnUso.contains(r.idRol)}" th:text="${r.rol}"></td>
+                        <td th:unless="${rolesEnUso.contains(r.idRol)}">
+                            <form method="post" th:action="@{/role/guardar}" class="d-flex gap-2">
+                                <input type="hidden" name="idRol" th:value="${r.idRol}"/>
+                                <input class="form-control" name="rol" th:value="${r.rol}"
+                                       th:aria-label="#{rol.nombre}" maxlength="25" required/>
+                                <button type="submit" class="btn btn-warning">[[#{accion.actualizar}]]</button>
+                            </form>
+                        </td>
+                        <td>
+                            <button th:unless="${rolesEnUso.contains(r.idRol)}" type="button" class="btn btn-danger"
+                                    data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                    th:data-bs-id="${r.idRol}" th:data-bs-descripcion="${r.rol}">
+                                [[#{accion.eliminar}]]
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>[[#{rol.total}]] <strong th:text="${#lists.size(roles)}"></strong></p>
+        </main>
+        <section th:replace="~{general/fragmentos :: confirmarEliminar(@{/role/eliminar},'idRol')}"></section>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
