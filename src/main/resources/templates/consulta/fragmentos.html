@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
-    <head th:replace="~{general/plantilla :: head}"/>
+    <head th:replace="~{general/fragmentos :: head}"/>
 
     <body>
         <!-- fragmento 1 para Agregar producto en ventana modal -->
@@ -27,7 +27,7 @@
         </section>
 
         <!-- fragmento 2 para el listado de tarjetas de productos -->
-        <section th:fragment="tarjetas" class="container py-4">
+        <section th:fragment="tarjetas" id="catalogo" class="container py-4">
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
                 <div th:each="p : ${productos}" class="col">
                     <div class="card h-100 shadow-sm">
@@ -48,13 +48,21 @@
                                 <span th:if="${p.existencias > 0}" class="badge text-bg-success ms-2" th:text="${p.existencias} + ' unidades'"></span>
                                 <span th:unless="${p.existencias > 0}" class="badge text-bg-danger ms-2">Agotado</span>
                             </div>
+                            <form th:action="@{/carrito/agregar}" method="post" class="ms-2">
+                                <input type="hidden" name="idProducto" th:value="${p.idProducto}"/>
+                                <button type="button" class="btn btn-primary" onclick="addCart(this.form)"
+                                        th:disabled="${!p.activo or p.existencias == 0}"
+                                        th:aria-label="#{carrito.agregar}" th:title="#{carrito.agregar}">
+                                    <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section th:fragment='consultas' class='row row-cols-4 p-2'>
+        <section th:fragment='consultas' class='row row-cols-1 row-cols-md-2 row-cols-xl-4 p-2'>
             <div th:replace="~{consulta/fragmentos :: formConsulta('primary',#{consultas.derivadas},'/consultas/consultaDerivada')}"/>
             <div th:replace="~{consulta/fragmentos :: formConsulta('warning',#{consultas.jpql},'/consultas/consultaJPQL')}"/>
             <div th:replace="~{consulta/fragmentos :: formConsulta('success',#{consultas.sql},'/consultas/consultaSQL')}"/>

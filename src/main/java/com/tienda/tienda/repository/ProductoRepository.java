@@ -3,10 +3,14 @@ package com.tienda.tienda.repository;
 import com.tienda.tienda.domain.Producto;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
+
+    @Query(value = "SELECT * FROM producto WHERE id_producto = :idProducto FOR UPDATE", nativeQuery = true)
+    Optional<Producto> buscarParaFacturar(Integer idProducto);
 
     public List<Producto> findByActivoTrue();
 

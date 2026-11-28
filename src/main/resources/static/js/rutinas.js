@@ -32,3 +32,27 @@ document.addEventListener('DOMContentLoaded', function () {
 setTimeout(() => {
     document.querySelectorAll('.toast').forEach(t => t.classList.remove('show'));
 }, 4000);
+function addCart(formulario) {
+    const boton = $(formulario).find('button');
+    const encabezadoCsrf = $("meta[name='_csrf_header']").attr('content');
+    const tokenCsrf = $("meta[name='_csrf']").attr('content');
+    boton.prop('disabled', true);
+
+    $.ajax({
+        url: formulario.action,
+        type: 'POST',
+        data: {idProducto: $(formulario).find('[name="idProducto"]').val()},
+        beforeSend: function (xhr) {
+            if (encabezadoCsrf && tokenCsrf) {
+                xhr.setRequestHeader(encabezadoCsrf, tokenCsrf);
+            }
+        }
+    }).done(function (respuesta) {
+        $('#resultBlock').html(respuesta);
+    }).fail(function (xhr) {
+        const mensaje = $(xhr.responseText).filter('#errorCarrito').text().trim();
+        alert(mensaje || 'No fue posible agregar el producto al carrito.');
+    }).always(function () {
+        boton.prop('disabled', false);
+    });
+}

@@ -24,6 +24,9 @@ public class SecurityConfig {
         var rutas = rutaService.getRutas();
 
         http.authorizeHttpRequests(requests -> {
+            requests.requestMatchers("/facturar/carrito", "/carrito/verFactura").hasRole("USER");
+            requests.requestMatchers("/carrito/**").permitAll();
+            requests.requestMatchers("/constante/**", "/usuario_rol/**").hasRole("ADMIN");
             requests.requestMatchers("/consultas/**", "/403", "/error", "/img/**", "/audios/**", "/videos/**").permitAll();
             for (Ruta ruta : rutas) {
                 if (ruta.isRequiereRol()) {

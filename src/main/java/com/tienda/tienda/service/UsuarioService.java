@@ -121,4 +121,32 @@ public class UsuarioService {
                     "No se puede eliminar el usuario. Tiene datos asociados.", e);
         }
     }
+
+    @Transactional(readOnly = true)
+    public List<Rol> getRolesAsignados(Usuario usuario) {
+        Usuario registrado = usuarioRepository.findById(usuario.getIdUsuario())
+                .orElseThrow(() -> new IllegalArgumentException("usuario.error01"));
+        return List.copyOf(registrado.getRoles());
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getRolesNombres() {
+        return rolRepository.findAll().stream().map(Rol::getRol).toList();
+    }
+
+    @Transactional
+    public void asignarRolPorUsername(String username, String nombreRol) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("usuario.error01"));
+        Rol rol = rolRepository.findByRol(nombreRol)
+                .orElseThrow(() -> new IllegalArgumentException("rol.error01"));
+        usuario.getRoles().add(rol);
+    }
+
+    @Transactional
+    public void eliminarRol(String username, Integer idRol) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("usuario.error01"));
+        usuario.getRoles().removeIf(rol -> idRol.equals(rol.getIdRol()));
+    }
 }

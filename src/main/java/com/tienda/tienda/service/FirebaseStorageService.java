@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,11 +22,13 @@ public class FirebaseStorageService {
     private String bucketName;
     @Value("${firebase.storage.path}")
     private String storagePath;
-    // Aquí se manejaría la inyección del cliente de Storage como un bean
-    private final Storage storage;
+    private final ObjectProvider<Storage> storageProvider;
 
     //Sube un archivo de imagen al almacenamiento de Firebase.
     public String uploadImage(MultipartFile localFile, String folder, Integer id) throws IOException {
+        if (bucketName.isBlank()) {
+            throw new IOException("Configure el bucket de Firebase para subir imágenes.");
+        }
         String originalName = localFile.getOriginalFilename();
         String fileExtension = "";
         if (originalName != null && originalName.contains(".")) {
@@ -62,6 +65,7 @@ public class FirebaseStorageService {
 
     //Sube el archivo al almacenamiento de Firebase y genera una URL firmada.     
     private String uploadToFirebase(File file, String folder, String fileName) throws IOException {
+        Storage storage = storageProvider.getObject();
         // Definimos el ID del blob y su información
         BlobId blobId = BlobId.of(bucketName, storagePath + "/" + folder + "/" + fileName);
         String mimeType = Files.probeContentType(file.toPath());

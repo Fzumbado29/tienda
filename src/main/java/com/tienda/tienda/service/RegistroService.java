@@ -1,5 +1,6 @@
 package com.tienda.tienda.service;
 
+import com.tienda.tienda.domain.Constante;
 import com.tienda.tienda.domain.RegistroToken;
 import com.tienda.tienda.domain.Usuario;
 import com.tienda.tienda.repository.RegistroTokenRepository;
@@ -25,16 +26,19 @@ public class RegistroService {
     private final MessageSource messageSource;
 
     private final RegistroTokenRepository tokenRepository;
+    private final ConstanteService constanteService;
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom aleatorio = new SecureRandom();
 
     public RegistroService(CorreoService correoService, UsuarioService usuarioService, MessageSource messageSource,
-            RegistroTokenRepository tokenRepository, PasswordEncoder passwordEncoder) {
+            RegistroTokenRepository tokenRepository, PasswordEncoder passwordEncoder,
+            ConstanteService constanteService) {
         this.correoService = correoService;
         this.usuarioService = usuarioService;
         this.messageSource = messageSource;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
+        this.constanteService = constanteService;
     }
 
     public Model activar(Model model, String username, String clave) {
@@ -148,20 +152,29 @@ public class RegistroService {
         return clave.toString();
     }
 
-    //Ojo cómo le lee una informacion del application.properties
     @Value("${servidor.http}")
-    private String servidor;
+    private String servidorConfigurado;
+
+    private String direccionServidor() {
+        String servidor = constanteService.findByAtributo("servidor.http")
+                .map(Constante::getValor)
+                .filter(valor -> !valor.isBlank())
+                .orElse(servidorConfigurado);
+        return HtmlUtils.htmlEscape(servidor.strip().replaceAll("/+$", ""));
+    }
 
     private void enviaCorreoActivar(Usuario usuario, String clave) throws MessagingException {
         String mensaje = messageSource.getMessage("registro.correo.activar", null, LocaleContextHolder.getLocale());
-        mensaje = String.format(mensaje, HtmlUtils.htmlEscape(usuario.getNombre()), HtmlUtils.htmlEscape(usuario.getApellidos()), servidor, usuario.getUsername(), clave);
+        mensaje = String.format(mensaje, HtmlUtils.htmlEscape(usuario.getNombre()),
+                HtmlUtils.htmlEscape(usuario.getApellidos()), direccionServidor(), usuario.getUsername(), clave);
         String asunto = messageSource.getMessage("registro.mensaje.activacion", null, LocaleContextHolder.getLocale());
         correoService.enviarCorreoHtml(usuario.getCorreo(), asunto, mensaje);
     }
 
     private void enviaCorreoRecordar(Usuario usuario, String clave) throws MessagingException {
         String mensaje = messageSource.getMessage("registro.correo.recordar", null, LocaleContextHolder.getLocale());
-        mensaje = String.format(mensaje, HtmlUtils.htmlEscape(usuario.getNombre()), HtmlUtils.htmlEscape(usuario.getApellidos()), servidor, usuario.getUsername(), clave);
+        mensaje = String.format(mensaje, HtmlUtils.htmlEscape(usuario.getNombre()),
+                HtmlUtils.htmlEscape(usuario.getApellidos()), direccionServidor(), usuario.getUsername(), clave);
         String asunto = messageSource.getMessage("registro.mensaje.recordar", null, LocaleContextHolder.getLocale());
         correoService.enviarCorreoHtml(usuario.getCorreo(), asunto, mensaje);
     }
